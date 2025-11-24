@@ -33,7 +33,7 @@ A production-ready .NET 8 Web API that powers metro ticketing for Ho Chi Minh Ci
   - Application: Business services, SignalR hubs, integrations (Redis/AWS/PayOS), AutoMapper profiles
   - Infrastructure: EF Core DbContext, repositories, unit of work, PostgreSQL access
   - WebAPI: Controllers, DI, authentication, Swagger setup, SignalR endpoints
-- Notable modules:
+- Notable modules: 
   - StationGraph: graph over all active MetroLines, weighted by segment distances, with zero-cost links for interchange stations; Dijkstra’s shortest path.
 
 — Core Business Capabilities
