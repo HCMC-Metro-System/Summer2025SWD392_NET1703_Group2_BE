@@ -33,8 +33,9 @@ jobs:
       - name: Build project
         run: dotnet build --configuration Release --no-restore
 
-      - name: Publish project
-        run: dotnet publish -c Release -o ./publish
+      # Publish self-contained cho Linux x64 (kèm runtime)
+      - name: Publish project (self-contained)
+        run: dotnet publish -c Release -r linux-x64 --self-contained true -o ./publish
 
       - name: Zip publish folder
         run: zip -r publish.zip ./publish
@@ -50,10 +51,28 @@ jobs:
         run: |
           scp publish.zip ${{ env.EC2_USER }}@${{ env.EC2_HOST }}:/home/${{ env.EC2_USER }}/
           ssh ${{ env.EC2_USER }}@${{ env.EC2_HOST }} "
+            set -e
+
+            # Chuẩn bị thư mục tạm
             rm -rf ~/deploy_temp &&
             mkdir -p ~/deploy_temp &&
             unzip -o publish.zip -d ~/deploy_temp &&
-            sudo systemctl stop kestrel-${{ env.PROJECT_NAME }}.service &&
-            sudo cp -r ~/deploy_temp/* /var/www/${{ env.PROJECT_NAME }}/ &&
-            sudo systemctl start kestrel-${{ env.PROJECT_NAME }}.service
+
+            # Tạo thư mục app nếu chưa có
+            sudo mkdir -p /var/www/${{ env.PROJECT_NAME }} &&
+
+            # Dừng service cũ, nếu chưa tồn tại thì kệ, đừng fail job
+            sudo systemctl stop kestrel-${{ env.PROJECT_NAME }}.service || echo 'service not running' &&
+
+            # Xoá code cũ & copy bản publish mới
+            sudo rm -rf /var/www/${{ env.PROJECT_NAME }}/* &&
+            sudo cp -r ~/deploy_temp/publish/* /var/www/${{ env.PROJECT_NAME }}/ &&
+
+            # Cho binary self-contained quyền thực thi
+            sudo chmod +x /var/www/${{ env.PROJECT_NAME }}/MetroTicketBE.WebAPI &&
+
+            # Reload systemd & start lại service
+            sudo systemctl daemon-reload &&
+            sudo systemctl start kestrel-${{ env.PROJECT_NAME }}.service &&
+            sudo systemctl status kestrel-${{ env.PROJECT_NAME }}.service --no-pager
           "
