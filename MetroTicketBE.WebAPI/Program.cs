@@ -18,7 +18,7 @@ public class Program
         // Cấu hình Kestrel
         builder.WebHost.ConfigureKestrel(options =>
         {
-            options.ListenAnyIP(5000); // Lắng nghe trên cổng 5000 cho tất cả IP 
+            options.ListenAnyIP(4000); // Lắng nghe trên cổng 5000 cho tất cả IP 
         });
 
         builder.Configuration
@@ -72,7 +72,7 @@ public class Program
             {
                 options.AddPolicy("AllowFrontend", policyBuilder =>
                 {
-                    policyBuilder.WithOrigins("http://localhost:5173", "http://54.251.226.229", "https://metrohcmc.xyz")
+                    policyBuilder.WithOrigins("http://localhost:5173", "http://52.220.139.2", "https://metrohcmc.xyz", "https://www.metrohcmc.xyz")
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
